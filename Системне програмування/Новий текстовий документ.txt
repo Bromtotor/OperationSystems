@@ -1,0 +1,138 @@
+const topics = [
+  {
+    title: "1. Process (Процеси)",
+    tasks: [
+      {
+        type: "quiz",
+        question: "Який системний виклик у UNIX/Linux створює копію поточного процесу?",
+        options: ["exec()", "fork()", "wait()", "kill()"],
+        correctIndex: 1
+      },
+      {
+        type: "fill",
+        question: "Структура даних ядра ОС, яка зберігає всю інформацію про процес (PID, стан, регістри), називається ___ (абревіатура англійською).",
+        answer: "PCB"
+      },
+      {
+        type: "essay",
+        question: "Опишіть своїми словами різницю між програмою та процесом, а також назвіть основні стани процесу.",
+        sampleAnswer: "Програма — це пасивний файл на диску з інструкціями. Процес — це активний екземпляр програми під час виконання в пам'яті. Основні стани: New, Ready, Running, Waiting (Blocked), Terminated."
+      }
+    ]
+  },
+  {
+    title: "2. Потоки (Threads)",
+    tasks: [
+      {
+        type: "quiz",
+        question: "Що є спільним для всіх потоків одного процесу?",
+        options: ["Стек викликів", "Регістри процесора", "Адресний простір (пам'ять)", "Лічильник команд (PC)"],
+        correctIndex: 2
+      },
+      {
+        type: "fill",
+        question: "Стан, коли кілька потоків одночасно змінюють спільні дані і результат залежить від порядку їх виконання, називається Race ___.",
+        answer: "Condition"
+      }
+    ]
+  }
+];
+
+const menu = document.getElementById("topics-menu");
+const content = document.getElementById("topic-content");
+
+// Створюємо кнопки меню зліва
+topics.forEach((topic) => {
+  const btn = document.createElement("button");
+  btn.className = "tema";
+  btn.textContent = topic.title;
+
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tema").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTasks(topic);
+  });
+
+  menu.appendChild(btn);
+});
+
+// Малюємо завдання обраної теми
+function renderTasks(topic) {
+  content.innerHTML = `<h2>${topic.title}</h2>`;
+
+  topic.tasks.forEach((task) => {
+    const card = document.createElement("div");
+    card.className = "task-card";
+
+    if (task.type === "quiz") {
+      card.innerHTML = `
+        <div class="task-type">Тест</div>
+        <div class="task-question">${task.question}</div>
+        <div class="options"></div>
+        <div class="feedback"></div>
+      `;
+      const optionsBox = card.querySelector(".options");
+      const feedback = card.querySelector(".feedback");
+
+      task.options.forEach((opt, i) => {
+        const optBtn = document.createElement("button");
+        optBtn.className = "option-btn";
+        optBtn.textContent = opt;
+        optBtn.onclick = () => {
+          if (i === task.correctIndex) {
+            feedback.className = "feedback correct";
+            feedback.textContent = "Правильно!";
+          } else {
+            feedback.className = "feedback wrong";
+            feedback.textContent = `Неправильно. Правильна відповідь: ${task.options[task.correctIndex]}`;
+          }
+        };
+        optionsBox.appendChild(optBtn);
+      });
+    }
+
+    if (task.type === "fill") {
+      card.innerHTML = `
+        <div class="task-type">Доповніть слово</div>
+        <div class="task-question">${task.question}</div>
+        <input type="text" placeholder="Введіть пропущене слово...">
+        <button class="check-btn">Перевірити</button>
+        <div class="feedback"></div>
+      `;
+      const input = card.querySelector("input");
+      const btn = card.querySelector(".check-btn");
+      const feedback = card.querySelector(".feedback");
+
+      btn.onclick = () => {
+        const userVal = input.value.trim().toLowerCase();
+        const rightVal = task.answer.trim().toLowerCase();
+        if (userVal === rightVal) {
+          feedback.className = "feedback correct";
+          feedback.textContent = "Правильно!";
+        } else {
+          feedback.className = "feedback wrong";
+          feedback.textContent = `Не зовсім. Правильне слово: ${task.answer}`;
+        }
+      };
+    }
+
+    if (task.type === "essay") {
+      card.innerHTML = `
+        <div class="task-type">Повне роз'яснення (самоперевірка)</div>
+        <div class="task-question">${task.question}</div>
+        <textarea placeholder="Напишіть свою відповідь тут..."></textarea>
+        <button class="check-btn">Показати еталонну відповідь</button>
+        <div class="feedback"></div>
+      `;
+      const btn = card.querySelector(".check-btn");
+      const feedback = card.querySelector(".feedback");
+
+      btn.onclick = () => {
+        feedback.className = "feedback info";
+        feedback.innerHTML = `<b>Еталонна відповідь для звірки:</b><br>${task.sampleAnswer}`;
+      };
+    }
+
+    content.appendChild(card);
+  });
+}
